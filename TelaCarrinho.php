@@ -21,6 +21,16 @@ class TelaCarrinho
                 $metodoPagamento
             );
 
+            if ($pedido->getStatus() === StatusPedido::Cancelado) {
+                $this->mostrarMensagem(
+                    "Compra negada: pagamento recusado. Pedido #"
+                    . $pedido->getNumero()
+                    . " - Status: "
+                    . $pedido->getStatus()->value
+                );
+                return;
+            }
+
             $this->mostrarMensagem(
                 "Compra finalizada! Pedido #"
                 . $pedido->getNumero()

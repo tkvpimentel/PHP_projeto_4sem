@@ -25,9 +25,11 @@ class CompraService
         $pagamento = new Pagamento($pedido, $metodoPagamento);
 
         if ($pagamento->processarPagamento($pedido->getValorTotal())) {
-            $this->estoqueRepository->baixarEstoque($itens);
             $pedido->pagar();
+            $this->estoqueRepository->baixarEstoque($itens);
             $carrinho->limpar();
+        } else {
+            $pedido->cancelar();
         }
 
         $this->pedidoRepository->salvar($pedido);

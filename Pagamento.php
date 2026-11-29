@@ -13,7 +13,10 @@ class Pagamento
 
     public function processarPagamento(float $valor): bool
     {
-        $this->aprovado = $valor > 0;
+        $metodosAceitos = ['pix', 'cartao'];
+
+        $this->aprovado = $valor > 0
+            && in_array($this->metodo, $metodosAceitos, true);
 
         return $this->aprovado;
     }
