@@ -20,22 +20,38 @@ class Pedido
 
     public function pagar(): void
     {
-        $this->status = StatusPedido::Pago;
+        $this->mudarStatus(StatusPedido::Pago, [StatusPedido::Pendente]);
     }
 
     public function enviar(): void
     {
-        $this->status = StatusPedido::Enviado;
+        $this->mudarStatus(StatusPedido::Enviado, [StatusPedido::Pago]);
     }
 
     public function entregar(): void
     {
-        $this->status = StatusPedido::Entregue;
+        $this->mudarStatus(StatusPedido::Entregue, [StatusPedido::Enviado]);
     }
 
     public function cancelar(): void
     {
-        $this->status = StatusPedido::Cancelado;
+        $this->mudarStatus(
+            StatusPedido::Cancelado,
+            [StatusPedido::Pendente, StatusPedido::Pago]
+        );
+    }
+
+    private function mudarStatus(StatusPedido $novoStatus, array $statusPermitidos): void
+    {
+        if (!in_array($this->status, $statusPermitidos, true)) {
+            throw new Exception(
+                "Transição inválida: o pedido #" . $this->numero
+                . " não pode ir de " . $this->status->value
+                . " para " . $novoStatus->value . "."
+            );
+        }
+
+        $this->status = $novoStatus;
     }
 
     public function getStatus(): StatusPedido
