@@ -1,8 +1,9 @@
 # SOLID para apresentação (7 minutos)
 
-## Princípio escolhido: Responsabilidade Única (SRP)
+## Princípio escolhido: S — Single Responsibility Principle (Princípio da Responsabilidade Única)
 
-Uma classe deve ter um motivo principal para mudar. Isso não significa colocar
+O **S** da sigla SOLID vem de *Single Responsibility Principle*. Esse princípio
+orienta que cada classe tenha um motivo principal para mudar. Isso não significa colocar
 cada linha em uma classe diferente: significa separar responsabilidades que
 mudam por motivos diferentes.
 
@@ -25,8 +26,7 @@ a tela não precisa conhecer as regras de estoque ou pagamento.
 
 ## Antes e depois: separando a coordenação da compra
 
-O trecho abaixo foi retirado da versão inicial do código, no commit
-`8863090` (“adição de arquivos de classes e controllers, seguindo o diagrama
+O trecho abaixo foi retirado da versão inicial do código,“adição de arquivos de classes e controllers, seguindo o diagrama
 de classes sem considerar o SOLID”). Nele, `CompraController` recebia a
 solicitação e também coordenava todas as etapas do caso de uso:
 
@@ -56,10 +56,7 @@ public function finalizarCompra(Usuario $usuario, Carrinho $carrinho, string $me
 }
 ```
 
-O problema não é o controller chamar outras classes: coordenar a solicitação é
-parte do seu papel. O acoplamento maior está em ele também possuir a lógica do
-caso de uso, que pode mudar por regras de negócio diferentes das regras de
-entrada/encaminhamento da solicitação.
+O problema não é o controller chamar outras classes: coordenar a solicitação é parte do seu papel. O acoplamento maior está em ele também possuir a lógica do caso de uso, que pode mudar por regras de negócio diferentes das regras de entrada/encaminhamento da solicitação.
 
 ### Depois
 
@@ -107,20 +104,11 @@ if ($pagamento->processarPagamento($pedido->getValorTotal())) {
 $this->pedidoRepository->salvar($pedido);
 ```
 
-Com isso, a regra da compra fica no serviço. O estoque só é baixado depois do
-pagamento aprovado; se houver recusa, o pedido permanece pendente e o carrinho
-é mantido para nova tentativa.
+Com isso, a regra da compra fica no serviço. O estoque só é baixado depois do pagamento aprovado; se houver recusa, o pedido permanece pendente e o carrinho é mantido para nova tentativa.
 
 Para ver a versão anterior diretamente no Git:
 
-```bash
-git show 8863090:CompraController.php
-```
-
-O serviço continua coordenando as etapas do caso de uso — essa é sua
-responsabilidade. As tarefas específicas são delegadas: estoque em
-`EstoqueRepository`, persistência em `PedidoRepository`, total em `Carrinho` e
-processamento em `Pagamento`.
+O serviço continua coordenando as etapas do caso de uso — essa é sua responsabilidade. As tarefas específicas são delegadas: estoque em `EstoqueRepository`, persistência em `PedidoRepository`, total em `Carrinho` e processamento em `Pagamento`.
 
 ## Roteiro de apresentação
 
