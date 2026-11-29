@@ -8,6 +8,7 @@ require_once __DIR__ . '/Pedido.php';
 require_once __DIR__ . '/Pagamento.php';
 require_once __DIR__ . '/EstoqueRepository.php';
 require_once __DIR__ . '/PedidoRepository.php';
+require_once __DIR__ . '/CompraService.php';
 require_once __DIR__ . '/CompraController.php';
 require_once __DIR__ . '/TelaCarrinho.php';
 
@@ -28,10 +29,11 @@ $carrinho = $usuario->getCarrinho();
 $estoqueRepo = new EstoqueRepository($cartas);
 $pedidoRepo = new PedidoRepository();
 
-$controller = new CompraController(
+$compraService = new CompraService(
     $estoqueRepo,
     $pedidoRepo
 );
+$controller = new CompraController($compraService);
 $tela = new TelaCarrinho($controller, $usuario);
 
 echo "=== CARTAS DISPONIVEIS ===\n";
