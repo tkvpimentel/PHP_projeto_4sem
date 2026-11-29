@@ -15,6 +15,7 @@ class ItemCarrinho
     public function calcularSubtotal(): float
     {
         $this->subTotal = $this->carta->getPreco() * $this->quantidade;
+
         return $this->subTotal;
     }
 
