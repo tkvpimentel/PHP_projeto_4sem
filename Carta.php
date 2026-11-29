@@ -27,7 +27,18 @@ class Carta
     }
 
     // acessores de leitura
-    public function getNome(): string { return $this->nome; }
-    public function getPreco(): float { return $this->preco; }
-    public function getEstoque(): int { return $this->estoque; }
+    public function getNome(): string
+    {
+        return $this->nome;
+    }
+
+    public function getPreco(): float
+    {
+        return $this->preco;
+    }
+
+    public function getEstoque(): int
+    {
+        return $this->estoque;
+    }
 }

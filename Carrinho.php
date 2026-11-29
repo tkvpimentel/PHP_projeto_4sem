@@ -22,14 +22,20 @@ class Carrinho
     public function calcularTotal(): float
     {
         $total = 0;
+
         foreach ($this->itens as $item) {
             $total += $item->calcularSubtotal();
         }
+
         $this->valorTotal = $total;
+
         return $this->valorTotal;
     }
 
-    public function getItens(): array { return $this->itens; }
+    public function getItens(): array
+    {
+        return $this->itens;
+    }
 
     public function limpar(): void
     {

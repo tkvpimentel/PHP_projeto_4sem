@@ -11,10 +11,15 @@ class EstoqueRepository
     public function verificarEstoque(array $itens): bool
     {
         foreach ($itens as $item) {
-            if (!$item->getCarta()->verificarEstoque($item->getQuantidade())) {
+            if (
+                !$item->getCarta()->verificarEstoque(
+                    $item->getQuantidade()
+                )
+            ) {
                 return false;
             }
         }
+
         return true;
     }
 

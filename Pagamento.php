@@ -14,6 +14,7 @@ class Pagamento
     public function processarPagamento(float $valor): bool
     {
         $this->aprovado = $valor > 0;
+
         return $this->aprovado;
     }
 }

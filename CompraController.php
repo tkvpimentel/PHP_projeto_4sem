@@ -10,12 +10,17 @@ class CompraController
         $this->pedidoRepository = $pedidoRepository;
     }
 
-    public function finalizarCompra(Usuario $usuario, Carrinho $carrinho, string $metodoPagamento): Pedido
-    {
+    public function finalizarCompra(
+        Usuario $usuario,
+        Carrinho $carrinho,
+        string $metodoPagamento
+    ): Pedido {
         $itens = $carrinho->getItens();
 
         if (!$this->estoqueRepository->verificarEstoque($itens)) {
-            throw new Exception("Estoque insuficiente para finalizar a compra.");
+            throw new Exception(
+                "Estoque insuficiente para finalizar a compra."
+            );
         }
 
         $this->estoqueRepository->baixarEstoque($itens);

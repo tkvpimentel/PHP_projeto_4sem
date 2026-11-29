@@ -19,6 +19,13 @@ class ItemCarrinho
     }
 
     // acessores da associação com Carta
-    public function getCarta(): Carta { return $this->carta; }
-    public function getQuantidade(): int { return $this->quantidade; }
+    public function getCarta(): Carta
+    {
+        return $this->carta;
+    }
+
+    public function getQuantidade(): int
+    {
+        return $this->quantidade;
+    }
 }

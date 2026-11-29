@@ -6,8 +6,12 @@ class PedidoRepository
     public function salvar(Pedido $pedido): int
     {
         $this->pedidos[] = $pedido;
+
         return $pedido->getNumero();
     }
 
-    public function listar(): array { return $this->pedidos; }
+    public function listar(): array
+    {
+        return $this->pedidos;
+    }
 }

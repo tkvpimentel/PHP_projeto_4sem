@@ -10,17 +10,29 @@ class TelaCarrinho
         $this->usuario = $usuario;
     }
 
-    public function finalizarCompra(Carrinho $carrinho, string $metodoPagamento): void
-    {
+    public function finalizarCompra(
+        Carrinho $carrinho,
+        string $metodoPagamento
+    ): void {
         try {
-            $pedido = $this->compraController->finalizarCompra($this->usuario, $carrinho, $metodoPagamento);
+            $pedido = $this->compraController->finalizarCompra(
+                $this->usuario,
+                $carrinho,
+                $metodoPagamento
+            );
+
             $this->mostrarMensagem(
-                "Compra finalizada! Pedido #" . $pedido->getNumero()
-                . " - Valor: R$ " . number_format($pedido->getValorTotal(), 2, ',', '.')
-                . " - Status: " . $pedido->getStatus()->value
+                "Compra finalizada! Pedido #"
+                . $pedido->getNumero()
+                . " - Valor: R$ "
+                . number_format($pedido->getValorTotal(), 2, ',', '.')
+                . " - Status: "
+                . $pedido->getStatus()->value
             );
         } catch (Exception $e) {
-            $this->mostrarMensagem("Erro na compra: " . $e->getMessage());
+            $this->mostrarMensagem(
+                "Erro na compra: " . $e->getMessage()
+            );
         }
     }
 

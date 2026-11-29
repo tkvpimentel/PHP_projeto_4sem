@@ -17,25 +17,40 @@ $carta3 = new Carta(3, "Bulbasaur", "Comum", 30.00, 5);
 $carta4 = new Carta(4, "Mewtwo", "Lendaria", 350.00, 1);
 $cartas = [$carta1, $carta2, $carta3, $carta4];
 
-$usuario = new Usuario(1, "Ash", "ash@pokemon.com", "1234");
+$usuario = new Usuario(
+    1,
+    "Ash",
+    "ash@pokemon.com",
+    "1234"
+);
 $carrinho = $usuario->getCarrinho();
 
 $estoqueRepo = new EstoqueRepository($cartas);
 $pedidoRepo = new PedidoRepository();
 
-$controller = new CompraController($estoqueRepo, $pedidoRepo);
+$controller = new CompraController(
+    $estoqueRepo,
+    $pedidoRepo
+);
 $tela = new TelaCarrinho($controller, $usuario);
 
 echo "=== CARTAS DISPONIVEIS ===\n";
 foreach ($cartas as $carta) {
-    echo $carta->getNome() . " - R$ " . $carta->getPreco() . " - Estoque: " . $carta->getEstoque() . "\n";
+    echo $carta->getNome()
+        . " - R$ "
+        . $carta->getPreco()
+        . " - Estoque: "
+        . $carta->getEstoque()
+        . "\n";
 }
 
 echo "\n=== ADICIONANDO NO CARRINHO ===\n";
 $carrinho->adicionarCarta($carta1, 2);
 $carrinho->adicionarCarta($carta2, 1);
 $carrinho->adicionarCarta($carta3, 1);
-$tela->mostrarMensagem("Total do carrinho: R$ " . $carrinho->calcularTotal());
+$tela->mostrarMensagem(
+    "Total do carrinho: R$ " . $carrinho->calcularTotal()
+);
 
 echo "\n=== FINALIZANDO COMPRA COM PIX ===\n";
 $tela->finalizarCompra($carrinho, "pix");

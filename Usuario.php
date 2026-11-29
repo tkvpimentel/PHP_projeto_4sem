@@ -16,8 +16,14 @@ class Usuario
         $this->carrinho = new Carrinho();
     }
 
-    public function getNome(): string { return $this->nome; }
+    public function getNome(): string
+    {
+        return $this->nome;
+    }
 
     // acessor da associação "possui" (Usuario 1 - 1 Carrinho)
-    public function getCarrinho(): Carrinho { return $this->carrinho; }
+    public function getCarrinho(): Carrinho
+    {
+        return $this->carrinho;
+    }
 }
