@@ -66,4 +66,31 @@ echo "\n=== TENTANDO COMPRAR SEM ESTOQUE ===\n";
 $carrinho->adicionarCarta($carta4, 2);
 $tela->finalizarCompra($carrinho, "cartao");
 
+echo "\n=== TENTANDO PAGAR COM BOLETO (RECUSADO) ===\n";
+$carrinho->removerCarta($carta4);
+$carrinho->adicionarCarta($carta3, 1);
+$tela->finalizarCompra($carrinho, "boleto");
+
+echo "\n=== MAQUINA DE ESTADOS DO PEDIDO ===\n";
+[$pedidoPago, $pedidoCancelado] = $pedidoRepo->listar();
+
+$tela->mostrarMensagem("Pedido #1: " . $pedidoPago->getStatus()->value);
+$pedidoPago->enviar();
+$tela->mostrarMensagem("Pedido #1: " . $pedidoPago->getStatus()->value);
+$pedidoPago->entregar();
+$tela->mostrarMensagem("Pedido #1: " . $pedidoPago->getStatus()->value);
+
+echo "\n=== TENTANDO TRANSICOES INVALIDAS ===\n";
+try {
+    $pedidoCancelado->enviar();
+} catch (Exception $e) {
+    $tela->mostrarMensagem($e->getMessage());
+}
+
+try {
+    $pedidoPago->cancelar();
+} catch (Exception $e) {
+    $tela->mostrarMensagem($e->getMessage());
+}
+
 echo "\n=== FIM DO TESTE ===\n";
