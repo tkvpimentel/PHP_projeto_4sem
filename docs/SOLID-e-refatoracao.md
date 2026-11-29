@@ -23,98 +23,62 @@ classes responsáveis por elas. Assim, a regra de estoque não precisa ser
 duplicada na tela ou no pedido, e a apresentação não precisa conhecer como o
 pagamento é processado.
 
-## Antes e depois: responsabilidades separadas
+## Versão anterior: fluxo de compra
 
-O trecho **antes** abaixo é um exemplo didático de como seria concentrar todo
-o fluxo em uma única função. Não é uma cópia de uma versão antiga do projeto:
+O trecho abaixo foi retirado da versão inicial do código, no commit
+`8863090` (“adição de arquivos de classes e controllers, seguindo o diagrama
+de classes sem considerar o SOLID”). Nele, `CompraController` já coordenava a
+compra e delegava estoque e persistência aos repositórios:
 
 ```php
-function finalizarCompra(
-    Usuario $usuario,
-    Carrinho $carrinho,
-    array $cartas,
-    array &$pedidos
-): void {
-    echo "Finalizando compra..." . PHP_EOL;
+public function finalizarCompra(Usuario $usuario, Carrinho $carrinho, string $metodoPagamento): Pedido
+{
+    $itens = $carrinho->getItens();
 
-    foreach ($carrinho->getItens() as $item) {
-        if (!$item->getCarta()->verificarEstoque($item->getQuantidade())) {
-            echo "Estoque insuficiente." . PHP_EOL;
-            return;
-        }
+    if (!$this->estoqueRepository->verificarEstoque($itens)) {
+        throw new Exception("Estoque insuficiente para finalizar a compra.");
     }
 
-    foreach ($carrinho->getItens() as $item) {
-        $item->getCarta()->baixarEstoque($item->getQuantidade());
-    }
+    $this->estoqueRepository->baixarEstoque($itens);
 
-    $pedido = new Pedido(count($pedidos) + 1, $usuario, $carrinho);
-    $pedidos[] = $pedido;
+    $numero = count($this->pedidoRepository->listar()) + 1;
+    $pedido = new Pedido($numero, $usuario, $carrinho);
+    $this->pedidoRepository->salvar($pedido);
 
-    $pagamento = new Pagamento($pedido, "pix");
+    $pagamento = new Pagamento($pedido, $metodoPagamento);
     if ($pagamento->processarPagamento($pedido->getValorTotal())) {
         $pedido->pagar();
     }
 
     $carrinho->limpar();
+
+    return $pedido;
 }
 ```
 
-Nesse exemplo, a mesma função apresenta mensagens, confere e baixa estoque,
-cria e guarda pedidos e processa pagamento. Mudanças em qualquer uma dessas
-regras exigiriam editar essa função.
+Para ver a versão anterior diretamente no Git:
 
-**Depois:** o projeto distribui essas tarefas por classes. Estes trechos são
-do código atual:
-
-`TelaCarrinho.php` delega a compra ao controller e apresenta o resultado:
-
-```php
-$pedido = $this->compraController->finalizarCompra(
-    $this->usuario,
-    $carrinho,
-    $metodoPagamento
-);
-
-$this->mostrarMensagem(
-    "Compra finalizada! Pedido #" . $pedido->getNumero()
-);
+```bash
+git show 8863090:CompraController.php
 ```
 
-`CompraController.php` coordena o caso de uso e delega operações específicas:
+Esta versão já separava algumas responsabilidades em classes, mas o controller
+continuava coordenando diretamente estoque, criação do pedido e pagamento.
+Esse trecho fica registrado como ponto de partida. Depois de realizar a próxima
+refatoração, acrescente aqui o trecho posterior e compare as mudanças reais.
 
-```php
-if (!$this->estoqueRepository->verificarEstoque($itens)) {
-    throw new Exception("Estoque insuficiente para finalizar a compra.");
-}
-
-$this->estoqueRepository->baixarEstoque($itens);
-
-$pedido = new Pedido($numero, $usuario, $carrinho);
-$this->pedidoRepository->salvar($pedido);
-
-$pagamento = new Pagamento($pedido, $metodoPagamento);
-if ($pagamento->processarPagamento($pedido->getValorTotal())) {
-    $pedido->pagar();
-}
-```
-
-O controller ainda coordena a sequência — essa é sua responsabilidade. A
-diferença é que a verificação/baixa de estoque fica em
-`EstoqueRepository::verificarEstoque()` e `baixarEstoque()`, a persistência em
-`PedidoRepository`, o cálculo do total em `Carrinho::calcularTotal()` e o
-processamento em `Pagamento::processarPagamento()`.
-
-Assim, cada classe tem um motivo mais específico para mudar, em vez de reunir
-toda a lógica e a apresentação em uma única função.
+O controller continua coordenando a sequência — essa é sua responsabilidade.
+As tarefas específicas são delegadas: estoque em `EstoqueRepository`,
+persistência em `PedidoRepository`, total em `Carrinho` e processamento em
+`Pagamento`.
 
 ## Roteiro de apresentação
 
 1. **0:00–1:00 — Contexto:** explique brevemente o sistema de compra de cartas.
 2. **1:00–2:00 — Problema:** concentrar apresentação, estoque, pedido e pagamento
    numa única função dificulta manutenção e revisão.
-3. **2:00–4:30 — SOLID:** compare os exemplos didático e atual; explique SRP e
-   mostre as responsabilidades das classes no editor.
+3. **2:00–4:30 — SOLID:** explique SRP e mostre o trecho anterior registrado
+   acima. Depois da refatoração, inclua e compare o trecho posterior.
 4. **4:30–6:00 — Demonstração:** execute `php index.php` e mostre uma compra e a
    tentativa de compra sem estoque.
 5. **6:00–7:00 — Revisão:** resuma a separação de responsabilidades e abra os
